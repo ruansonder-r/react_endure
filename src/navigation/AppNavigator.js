@@ -11,6 +11,8 @@ import QuizScreen from '../screens/QuizScreen';
 import ArticlesScreen from '../screens/ArticlesScreen';
 import ArticleDetailScreen from '../screens/ArticleDetailScreen';
 import ExerciseTrackerScreen from '../screens/ExerciseTrackerScreen';
+import ExerciseListScreen from '../screens/ExerciseListScreen';
+import ExerciseDetailScreen from '../screens/ExerciseDetailScreen';
 import AdminScreen from '../screens/AdminScreen';
 
 const Stack = createNativeStackNavigator();
@@ -66,6 +68,16 @@ const AppNavigator = () => {
               name="ExerciseTracker" 
               component={ExerciseTrackerScreen}
               options={{ title: 'Exercise Tracker' }}
+            />
+            <Stack.Screen 
+              name="ExerciseList" 
+              component={ExerciseListScreen}
+              options={{ title: 'Exercises' }}
+            />
+            <Stack.Screen 
+              name="ExerciseDetail" 
+              component={ExerciseDetailScreen}
+              options={{ title: 'Exercise Guide' }}
             />
             {user.isAdmin && (
               <Stack.Screen 

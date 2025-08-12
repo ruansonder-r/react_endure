@@ -68,9 +68,9 @@ jest.mock('expo-status-bar', () => ({
   StatusBar: 'StatusBar',
 }));
 
-jest.mock('expo-av', () => ({
-  Video: 'Video',
-}));
+jest.mock('expo-video', () => ({
+  VideoView: 'VideoView',
+}), { virtual: true });
 
 // Global mocks
 global.console = {

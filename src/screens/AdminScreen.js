@@ -5,12 +5,21 @@ import { db } from '../config/firebase';
 import Button from '../components/Button';
 import Input from '../components/Input';
 import Card from '../components/Card';
+import { seedAllData } from '../utils/seedData';
 
 const AdminScreen = () => {
   const [activeTab, setActiveTab] = useState('questions');
   const [questions, setQuestions] = useState([]);
   const [articles, setArticles] = useState([]);
   const [mappings, setMappings] = useState([]);
+  
+  // Debug logging to help troubleshoot
+  useEffect(() => {
+    console.log('AdminScreen component mounted');
+    console.log('seedAllData function available:', typeof seedAllData);
+    console.log('Card component available:', typeof Card);
+    console.log('Button component available:', typeof Button);
+  }, []);
   
   // Question form state
   const [questionText, setQuestionText] = useState('');
@@ -39,6 +48,54 @@ const AdminScreen = () => {
       loadArticles(),
       loadMappings()
     ]);
+  };
+
+  const [seeding, setSeeding] = useState(false);
+
+  const handleSeedData = async () => {
+    console.log('🌱 Seed button clicked!');
+    
+    if (seeding) {
+      console.log('Already seeding, ignoring click');
+      return;
+    }
+
+    // Skip Alert for now and run directly for debugging
+    console.log('🚀 Starting seed process directly...');
+    setSeeding(true);
+    
+    try {
+      console.log('Calling seedAllData function...');
+      const success = await seedAllData();
+      console.log('seedAllData returned:', success);
+      
+      if (success) {
+        console.log('✅ Seeding successful!');
+        // Try to show alert, but don't fail if it doesn't work
+        try {
+          Alert.alert('Success', 'Sample data has been seeded successfully! Check the console for details.');
+        } catch (alertError) {
+          console.log('Alert not available, showing console message instead');
+        }
+        loadData(); // Reload the data to show the new items
+      } else {
+        console.log('❌ Seeding failed');
+        try {
+          Alert.alert('Error', 'Failed to seed data. Check console for details.');
+        } catch (alertError) {
+          console.log('Alert not available, check console for error details');
+        }
+      }
+    } catch (error) {
+      console.error('❌ Seeding error:', error);
+      try {
+        Alert.alert('Error', 'Failed to seed data: ' + error.message + '\n\nCheck console for details.');
+      } catch (alertError) {
+        console.log('Alert not available, error details in console');
+      }
+    } finally {
+      setSeeding(false);
+    }
   };
 
   const loadQuestions = async () => {
@@ -244,6 +301,20 @@ const AdminScreen = () => {
         <Text className="text-2xl font-bold text-gray-900 mb-6">
           Admin Panel
         </Text>
+        
+        <Card title="Quick Actions" className="mb-6">
+          <Text className="text-gray-600 mb-4">
+            Need sample data to get started? Click below to populate your database with quiz questions, exercises, and recommendation mappings.
+          </Text>
+          <Button
+            title={seeding ? "🌱 Seeding..." : "🌱 Seed Sample Data"}
+            onPress={handleSeedData}
+            variant="secondary"
+            size="large"
+            loading={seeding}
+            disabled={seeding}
+          />
+        </Card>
         
         <View className="flex-row mb-6">
           {renderTabButton('questions', 'Questions')}

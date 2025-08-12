@@ -26,10 +26,21 @@ service cloud.firestore {
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
     }
     
-    // Users can read/write their own exercises
+    // Exercises: Users can read all, admins can write global ones, users can write their own
     match /exercises/{exerciseId} {
-      allow read, write: if request.auth != null && 
-        resource.data.userId == request.auth.uid;
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && (
+        // Admin can create any exercise
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true ||
+        // Regular users can create exercises with their userId
+        request.resource.data.userId == request.auth.uid
+      );
+      allow update, delete: if request.auth != null && (
+        // Admin can modify any exercise
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true ||
+        // Users can modify their own exercises
+        resource.data.userId == request.auth.uid
+      );
     }
   }
 }
