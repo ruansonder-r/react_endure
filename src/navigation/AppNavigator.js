@@ -1,0 +1,91 @@
+import React from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useAuth } from '../contexts/AuthContext';
+import LoadingSpinner from '../components/LoadingSpinner';
+
+// Screens
+import AuthScreen from '../screens/AuthScreen';
+import DashboardScreen from '../screens/DashboardScreen';
+import QuizScreen from '../screens/QuizScreen';
+import ArticlesScreen from '../screens/ArticlesScreen';
+import ArticleDetailScreen from '../screens/ArticleDetailScreen';
+import ExerciseTrackerScreen from '../screens/ExerciseTrackerScreen';
+import AdminScreen from '../screens/AdminScreen';
+
+const Stack = createNativeStackNavigator();
+
+const AppNavigator = () => {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return <LoadingSpinner message="Loading your fitness journey..." />;
+  }
+
+  return (
+    <NavigationContainer>
+      <Stack.Navigator
+        screenOptions={{
+          headerStyle: {
+            backgroundColor: '#2563eb',
+            elevation: 0,
+            shadowOpacity: 0,
+          },
+          headerTintColor: '#fff',
+          headerTitleStyle: {
+            fontWeight: 'bold',
+            fontSize: 18,
+          },
+          headerShadowVisible: false,
+        }}
+      >
+        {user ? (
+          // Authenticated user screens
+          <>
+            <Stack.Screen 
+              name="Dashboard" 
+              component={DashboardScreen}
+              options={{ title: 'Endure Fitness' }}
+            />
+            <Stack.Screen 
+              name="Quiz" 
+              component={QuizScreen}
+              options={{ title: 'Fitness Assessment' }}
+            />
+            <Stack.Screen 
+              name="Articles" 
+              component={ArticlesScreen}
+              options={{ title: 'Fitness Articles' }}
+            />
+            <Stack.Screen 
+              name="ArticleDetail" 
+              component={ArticleDetailScreen}
+              options={{ title: 'Article' }}
+            />
+            <Stack.Screen 
+              name="ExerciseTracker" 
+              component={ExerciseTrackerScreen}
+              options={{ title: 'Exercise Tracker' }}
+            />
+            {user.isAdmin && (
+              <Stack.Screen 
+                name="Admin" 
+                component={AdminScreen}
+                options={{ title: 'Admin Panel' }}
+              />
+            )}
+          </>
+        ) : (
+          // Authentication screen
+          <Stack.Screen 
+            name="Auth" 
+            component={AuthScreen}
+            options={{ headerShown: false }}
+          />
+        )}
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+};
+
+export default AppNavigator;
