@@ -54,7 +54,18 @@
     },
     "setupFiles": [
       "<rootDir>/jest.setup.js"
-    ]
+    ],
+    "silent": false,
+    "verbose": false
+  },
+  "overrides": {
+    "rimraf": "^5.0.0",
+    "glob": "^10.0.0",
+    "inflight": "^1.0.6",
+    "abab": "^2.0.6",
+    "domexception": "^4.0.0",
+    "google-p12-pem": "^4.0.1",
+    "react-native-reanimated": "^3.16.1"
   },
   "private": true
 }

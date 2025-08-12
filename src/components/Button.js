@@ -59,7 +59,10 @@ const Button = ({
       activeOpacity={0.8}
     >
       {loading ? (
-        <ActivityIndicator color={variant === 'outline' ? '#2563eb' : '#ffffff'} />
+        <ActivityIndicator 
+          testID="activity-indicator"
+          color={variant === 'outline' ? '#2563eb' : '#ffffff'} 
+        />
       ) : (
         <Text style={getTextStyle()}>
           {title}

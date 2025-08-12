@@ -1,4 +1,5 @@
 import React from 'react';
+import { Text, View } from 'react-native';
 import { render } from '@testing-library/react-native';
 import Card from '../Card';
 

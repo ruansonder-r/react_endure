@@ -1,4 +1,5 @@
 import React from 'react';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { render, act } from '@testing-library/react-native';
 import { AuthProvider, useAuth } from '../AuthContext';
 import { auth, db } from '../../config/firebase';
@@ -32,10 +33,10 @@ jest.mock('firebase/firestore', () => ({
 const TestComponent = () => {
   const auth = useAuth();
   return (
-    <div>
-      <div data-testid="user">{auth.user ? 'logged-in' : 'logged-out'}</div>
-      <div data-testid="loading">{auth.loading ? 'loading' : 'not-loading'}</div>
-    </div>
+    <View>
+      <Text testID="user">{auth.user ? 'logged-in' : 'logged-out'}</Text>
+      <Text testID="loading">{auth.loading ? 'loading' : 'not-loading'}</Text>
+    </View>
   );
 };
 
@@ -69,11 +70,11 @@ describe('AuthContext', () => {
     const TestSignup = () => {
       const { signup } = useAuth();
       return (
-        <div>
-          <button data-testid="signup-btn" onPress={() => signup('test@test.com', 'password')}>
-            Sign Up
-          </button>
-        </div>
+        <View>
+          <TouchableOpacity testID="signup-btn" onPress={() => signup('test@test.com', 'password')}>
+            <Text>Sign Up</Text>
+          </TouchableOpacity>
+        </View>
       );
     };
 
@@ -90,11 +91,11 @@ describe('AuthContext', () => {
     const TestLogin = () => {
       const { login } = useAuth();
       return (
-        <div>
-          <button data-testid="login-btn" onPress={() => login('test@test.com', 'password')}>
-            Login
-          </button>
-        </div>
+        <View>
+          <TouchableOpacity testID="login-btn" onPress={() => login('test@test.com', 'password')}>
+            <Text>Login</Text>
+          </TouchableOpacity>
+        </View>
       );
     };
 
@@ -111,11 +112,11 @@ describe('AuthContext', () => {
     const TestLogout = () => {
       const { logout } = useAuth();
       return (
-        <div>
-          <button data-testid="logout-btn" onPress={() => logout()}>
-            Logout
-          </button>
-        </div>
+        <View>
+          <TouchableOpacity testID="logout-btn" onPress={() => logout()}>
+            <Text>Logout</Text>
+          </TouchableOpacity>
+        </View>
       );
     };
 

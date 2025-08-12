@@ -76,5 +76,22 @@ jest.mock('expo-av', () => ({
 global.console = {
   ...console,
   error: jest.fn(),
-  warn: jest.fn(),
+  warn: jest.fn((message) => {
+    // Suppress react-native-reanimated plugin warnings during tests
+    if (typeof message === 'string' && 
+        (message.includes('react-native-reanimated/plugin') || 
+         message.includes('[Reanimated]') ||
+         message.includes('react-native-worklets'))) {
+      return;
+    }
+    console.warn.originalWarn?.(message);
+  }),
 };
+
+// Mock react-native-reanimated to prevent plugin warnings
+jest.mock('react-native-reanimated', () => ({
+  ...jest.requireActual('react-native-reanimated'),
+  // Prevent the plugin warning by mocking the internal check
+  runOnUI: jest.fn(),
+  runOnJS: jest.fn(),
+}));

@@ -33,8 +33,8 @@ describe('Quiz Utils', () => {
     });
 
     it('returns default plan when no mapping matches', () => {
-      const answers = { q1: '5', q2: '5', q3: '5' };
-      const score = 20;
+      const answers = { q1: '6', q2: '6', q3: '6' };
+      const score = 18;
       
       const result = calculateRecommendation(answers, mockMappings);
       expect(result).toBe('Beginner Fitness Plan');

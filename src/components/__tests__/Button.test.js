@@ -98,11 +98,11 @@ describe('Button Component', () => {
   });
 
   it('is disabled when loading prop is true', () => {
-    const { getByText } = render(
+    const { getByTestId } = render(
       <Button title="Test Button" onPress={mockOnPress} loading={true} />
     );
 
-    const button = getByText('Test Button');
+    const button = getByTestId('activity-indicator').parent;
     fireEvent.press(button);
     expect(mockOnPress).not.toHaveBeenCalled();
   });
