@@ -82,7 +82,10 @@ const QuizScreen = ({ navigation }) => {
         quizAnswers: answers
       });
       
-      navigation.replace('Dashboard');
+      // Navigate directly to the recommended exercises
+      navigation.replace('ExerciseList', { 
+        recommendationName: recommendation 
+      });
     } catch (error) {
       console.error('Error calculating recommendation:', error);
       Alert.alert('Error', 'Failed to process your answers');
@@ -130,25 +133,27 @@ const QuizScreen = ({ navigation }) => {
             {question.question}
           </Text>
           
-          <View className="space-y-3">
+          <View className="space-y-4">
             {question.options.map((option, index) => (
-              <Button
-                key={index}
-                title={option}
-                variant={answers[question.id] === index.toString() ? 'primary' : 'outline'}
-                onPress={() => handleAnswer(index.toString())}
-                className="w-full"
-              />
+              <View key={index} className="px-4">
+                <Button
+                  title={option}
+                  variant={answers[question.id] === index.toString() ? 'primary' : 'outline'}
+                  onPress={() => handleAnswer(index.toString())}
+                  size="medium"
+                />
+              </View>
             ))}
           </View>
         </Card>
         
-        <View className="flex-row justify-between mt-6">
+        <View className="flex-row justify-between items-center mt-8 px-4">
           <Button
             title="Previous"
             onPress={prevQuestion}
             disabled={currentQuestion === 0}
             variant="outline"
+            size="medium"
           />
           
           {currentQuestion === questions.length - 1 ? (
@@ -157,12 +162,14 @@ const QuizScreen = ({ navigation }) => {
               onPress={calculateRecommendation}
               loading={submitting}
               disabled={Object.keys(answers).length < questions.length}
+              size="medium"
             />
           ) : (
             <Button
               title="Next"
               onPress={nextQuestion}
               disabled={!answers[question.id]}
+              size="medium"
             />
           )}
         </View>

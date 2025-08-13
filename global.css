@@ -1,3 +1,13 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Custom CSS variables for the organic color palette */
+:root {
+  --primary-color: #34495E;
+  --secondary-color: #F1C40F;
+  --background-warm: #FDF6E3;
+  --background-sand: #E0D8C8;
+  --text-primary: #3a3028;
+  --text-secondary: #8a7968;
+}

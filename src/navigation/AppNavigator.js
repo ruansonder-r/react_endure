@@ -29,11 +29,11 @@ const AppNavigator = () => {
       <Stack.Navigator
         screenOptions={{
           headerStyle: {
-            backgroundColor: '#2563eb',
+            backgroundColor: '#34495E',
             elevation: 0,
             shadowOpacity: 0,
           },
-          headerTintColor: '#fff',
+          headerTintColor: '#FDF6E3',
           headerTitleStyle: {
             fontWeight: 'bold',
             fontSize: 18,

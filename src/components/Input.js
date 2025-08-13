@@ -20,19 +20,20 @@ const Input = ({
         <Text className="text-sm font-semibold text-gray-700 mb-2">{label}</Text>
       )}
       <TextInput
-        className={`border-2 rounded-xl px-4 py-4 text-gray-900 bg-white text-base ${
-          error ? 'border-red-500 bg-red-50' : 'border-gray-200 focus:border-primary-500'
+        className={`border-2 rounded-xl px-4 py-4 text-gray-900 text-base ${
+          error ? 'border-red-500 bg-red-50' : 'border-gray-300 focus:border-primary-600'
         } ${multiline ? 'min-h-[100px]' : ''}`}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor="#9ca3af"
+        placeholderTextColor="#a8998a"
         secureTextEntry={secureTextEntry}
         multiline={multiline}
         numberOfLines={numberOfLines}
         keyboardType={keyboardType}
         autoCapitalize={autoCapitalize}
         style={{
+          backgroundColor: '#FDF6E3',
           textAlignVertical: multiline ? 'top' : 'center'
         }}
       />

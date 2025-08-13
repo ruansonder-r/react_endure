@@ -12,6 +12,12 @@ const DashboardScreen = ({ navigation }) => {
     navigation.navigate('Quiz');
   };
 
+  const handleViewExercises = () => {
+    navigation.navigate('ExerciseList', { 
+      recommendationName: user.currentRecommendation 
+    });
+  };
+
   const handleLogout = async () => {
     try {
       await logout();
@@ -21,7 +27,7 @@ const DashboardScreen = ({ navigation }) => {
   };
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: '#eff6ff' }}>
+    <ScrollView style={{ flex: 1, backgroundColor: '#FDF6E3' }}>
       <View style={{ padding: 24 }}>
         <View style={styles.header}>
           <View style={styles.headerContent}>
@@ -49,12 +55,20 @@ const DashboardScreen = ({ navigation }) => {
               Based on your quiz answers from{' '}
               {user.lastQuizTaken ? new Date(user.lastQuizTaken.toDate()).toLocaleDateString() : 'recently'}
             </Text>
-            <Button
-              title="Retake Quiz"
-              onPress={handleRetakeQuiz}
-              variant="outline"
-              size="small"
-            />
+            <View style={styles.buttonContainer}>
+              <Button
+                title="View Exercises"
+                onPress={handleViewExercises}
+                variant="primary"
+                size="large"
+              />
+              <Button
+                title="Retake Quiz"
+                onPress={handleRetakeQuiz}
+                variant="outline"
+                size="small"
+              />
+            </View>
           </Card>
         ) : (
           <Card title="Get Started" variant="secondary" style={{ marginBottom: 24 }}>
@@ -133,21 +147,21 @@ const styles = StyleSheet.create({
   welcomeText: {
     fontSize: 30,
     fontWeight: 'bold',
-    color: '#1e3a8a',
+    color: '#34495E',
     marginBottom: 8,
   },
   subtitleText: {
     fontSize: 18,
-    color: '#6b7280',
+    color: '#8a7968',
   },
   logoutButton: {
-    backgroundColor: '#fef2f2',
+    backgroundColor: '#fefcf0',
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 12,
   },
   logoutText: {
-    color: '#dc2626',
+    color: '#c19a02',
     fontWeight: '600',
   },
   cardsContainer: {
@@ -155,30 +169,33 @@ const styles = StyleSheet.create({
   },
   recommendationText: {
     fontSize: 18,
-    color: '#111827',
+    color: '#3a3028',
     marginBottom: 16,
     lineHeight: 24,
   },
   recommendationSubtext: {
     fontSize: 14,
-    color: '#6b7280',
+    color: '#8a7968',
     marginBottom: 16,
   },
   getStartedText: {
-    color: '#374151',
+    color: '#574d3f',
     marginBottom: 16,
     lineHeight: 24,
   },
   cardTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#111827',
+    color: '#3a3028',
     marginBottom: 8,
   },
   cardText: {
-    color: '#6b7280',
+    color: '#8a7968',
     marginBottom: 16,
     lineHeight: 24,
+  },
+  buttonContainer: {
+    gap: 12,
   },
 });
 

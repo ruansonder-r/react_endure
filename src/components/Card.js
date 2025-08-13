@@ -45,20 +45,20 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   default: {
-    backgroundColor: '#ffffff',
-    borderColor: '#e5e7eb',
+    backgroundColor: '#FDF6E3',
+    borderColor: '#E0D8C8',
   },
   primary: {
-    backgroundColor: '#eff6ff',
-    borderColor: '#bfdbfe',
+    backgroundColor: '#f7f8f6',
+    borderColor: '#d1d5cb',
   },
   secondary: {
-    backgroundColor: '#f0fdf4',
-    borderColor: '#bbf7d0',
+    backgroundColor: '#fefcf0',
+    borderColor: '#fdedb7',
   },
   elevated: {
-    backgroundColor: '#ffffff',
-    borderColor: '#f3f4f6',
+    backgroundColor: '#FDF6E3',
+    borderColor: '#f5ede1',
     shadowColor: '#000',
     shadowOffset: {
       width: 0,
@@ -74,12 +74,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#111827',
+    color: '#3a3028',
     marginBottom: 4,
   },
   subtitle: {
     fontSize: 14,
-    color: '#6b7280',
+    color: '#8a7968',
     lineHeight: 20,
   },
 });

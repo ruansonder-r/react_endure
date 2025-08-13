@@ -61,7 +61,7 @@ const Button = ({
       {loading ? (
         <ActivityIndicator 
           testID="activity-indicator"
-          color={variant === 'outline' ? '#2563eb' : '#ffffff'} 
+          color={variant === 'outline' ? '#34495E' : '#FDF6E3'} 
         />
       ) : (
         <Text style={getTextStyle()}>
@@ -91,15 +91,15 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   primary: {
-    backgroundColor: '#2563eb',
+    backgroundColor: '#34495E',
   },
   secondary: {
-    backgroundColor: '#16a34a',
+    backgroundColor: '#F1C40F',
   },
   outline: {
     backgroundColor: 'transparent',
     borderWidth: 2,
-    borderColor: '#2563eb',
+    borderColor: '#34495E',
   },
   danger: {
     backgroundColor: '#dc2626',
@@ -120,10 +120,10 @@ const styles = StyleSheet.create({
     fontSize: 18,
   },
   defaultText: {
-    color: '#ffffff',
+    color: '#FDF6E3',
   },
   outlineText: {
-    color: '#2563eb',
+    color: '#34495E',
   },
 });
 
