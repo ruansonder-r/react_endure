@@ -15,6 +15,9 @@ if (Platform.OS !== 'web') {
 
 const ArticleDetailScreen = ({ route }) => {
   const { article } = route.params;
+  
+  // Debug: Log article data to help identify missing content (remove in production)
+  console.log('ArticleDetailScreen - article data:', article);
 
   return (
     <ScrollView className="flex-1 bg-gray-50">
@@ -56,12 +59,41 @@ const ArticleDetailScreen = ({ route }) => {
           )}
           
           <Text className="text-sm text-gray-500 mb-4">
-            {new Date(article.createdAt?.toDate()).toLocaleDateString()}
+            {article.createdAt?.toDate ? 
+              new Date(article.createdAt.toDate()).toLocaleDateString() : 
+              article.createdAt ? 
+                new Date(article.createdAt).toLocaleDateString() : 
+                'Date not available'
+            }
           </Text>
           
-          <Text className="text-gray-900 leading-6">
-            {article.content}
-          </Text>
+          {article.content || article.excerpt ? (
+            <Text className="text-gray-900 leading-6">
+              {article.content || article.excerpt}
+            </Text>
+          ) : (
+            <View className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+              <Text className="text-yellow-800 text-center">
+                Article content is currently not available.
+              </Text>
+              <Text className="text-yellow-600 text-sm text-center mt-2">
+                Please contact support if this issue persists.
+              </Text>
+            </View>
+          )}
+          
+          {article.author && (
+            <View className="mt-6 pt-4 border-t border-gray-200">
+              <Text className="text-sm text-gray-600">
+                By {article.author}
+              </Text>
+              {article.readTime && (
+                <Text className="text-sm text-gray-500 mt-1">
+                  {article.readTime}
+                </Text>
+              )}
+            </View>
+          )}
         </Card>
       </View>
     </ScrollView>

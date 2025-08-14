@@ -156,10 +156,9 @@ const ExerciseDetailScreen = ({ route, navigation }) => {
         <View className="flex-row gap-4 mt-6">
           <View className="flex-1">
             <Button
-              title="Add to Workout"
+              title="🏋️ Start Workout"
               onPress={() => {
-                // TODO: Implement add to workout functionality
-                navigation.navigate('ExerciseTracker');
+                navigation.navigate('WorkoutTracking', { exercise });
               }}
               variant="primary"
             />

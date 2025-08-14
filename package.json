@@ -18,11 +18,13 @@
   },
   "dependencies": {
     "@expo/metro-runtime": "~5.0.4",
+    "@react-native-async-storage/async-storage": "^1.24.0",
     "@react-navigation/native": "^7.1.17",
     "@react-navigation/native-stack": "^7.3.25",
     "expo": "~53.0.0",
     "expo-av": "~15.1.7",
     "expo-image-picker": "~16.1.4",
+    "expo-linear-gradient": "~14.1.2",
     "expo-status-bar": "~2.2.3",
     "firebase": "^12.1.0",
     "nanoid": "^5.1.5",
@@ -30,14 +32,15 @@
     "react": "19.0.0",
     "react-dom": "19.0.0",
     "react-native": "0.79.5",
+    "react-native-reanimated": "~3.17.4",
     "react-native-safe-area-context": "5.4.0",
     "react-native-screens": "~4.11.1",
     "react-native-svg": "15.11.2",
-    "react-native-web": "^0.20.0",
-    "react-native-worklets": "^0.4.1"
+    "react-native-web": "^0.20.0"
   },
   "devDependencies": {
     "@babel/core": "^7.24.0",
+    "@babel/plugin-proposal-export-namespace-from": "^7.18.9",
     "@testing-library/react-native": "^13.2.2",
     "@types/react": "~19.0.10",
     "firebase-tools": "^13.0.2",
@@ -67,7 +70,7 @@
     "abab": "^2.0.6",
     "domexception": "^4.0.0",
     "google-p12-pem": "^4.0.1",
-    "react-native-reanimated": "^3.16.1"
+    "react-native-reanimated": "~3.17.4"
   },
   "private": true
 }

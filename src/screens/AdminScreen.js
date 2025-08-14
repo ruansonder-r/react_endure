@@ -5,13 +5,15 @@ import { db } from '../config/firebase';
 import Button from '../components/Button';
 import Input from '../components/Input';
 import Card from '../components/Card';
+import GlassyButton from '../components/GlassyButton';
 import { seedAllData } from '../utils/seedData';
 
-const AdminScreen = () => {
+const AdminScreen = ({ navigation }) => {
   const [activeTab, setActiveTab] = useState('questions');
   const [questions, setQuestions] = useState([]);
   const [articles, setArticles] = useState([]);
   const [mappings, setMappings] = useState([]);
+  const [exercises, setExercises] = useState([]);
   
   // Debug logging to help troubleshoot
   useEffect(() => {
@@ -37,6 +39,22 @@ const AdminScreen = () => {
   const [mappingMinScore, setMappingMinScore] = useState('');
   const [mappingMaxScore, setMappingMaxScore] = useState('');
   const [mappingRecommendation, setMappingRecommendation] = useState('');
+  
+  // Exercise form state
+  const [exerciseName, setExerciseName] = useState('');
+  const [exerciseCategory, setExerciseCategory] = useState('');
+  const [exerciseDifficulty, setExerciseDifficulty] = useState('');
+  const [exerciseDescription, setExerciseDescription] = useState('');
+  const [exerciseInstructions, setExerciseInstructions] = useState('');
+  const [exerciseMuscleGroups, setExerciseMuscleGroups] = useState('');
+  const [exerciseEquipment, setExerciseEquipment] = useState('');
+  const [exerciseDuration, setExerciseDuration] = useState('');
+  const [exerciseReps, setExerciseReps] = useState('');
+  const [exerciseSets, setExerciseSets] = useState('');
+  const [exerciseRestTime, setExerciseRestTime] = useState('');
+  const [exerciseImageUrl, setExerciseImageUrl] = useState('');
+  const [exerciseVideoUrl, setExerciseVideoUrl] = useState('');
+  const [exerciseRecommendation, setExerciseRecommendation] = useState('');
 
   useEffect(() => {
     loadData();
@@ -46,7 +64,8 @@ const AdminScreen = () => {
     await Promise.all([
       loadQuestions(),
       loadArticles(),
-      loadMappings()
+      loadMappings(),
+      loadExercises()
     ]);
   };
 
@@ -137,6 +156,19 @@ const AdminScreen = () => {
     }
   };
 
+  const loadExercises = async () => {
+    try {
+      const querySnapshot = await getDocs(collection(db, 'exercises'));
+      const exercisesData = querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }));
+      setExercises(exercisesData.sort((a, b) => a.name.localeCompare(b.name)));
+    } catch (error) {
+      console.error('Error loading exercises:', error);
+    }
+  };
+
   const handleAddQuestion = async () => {
     if (!questionText.trim() || questionOptions.some(opt => !opt.trim())) {
       Alert.alert('Error', 'Please fill in all fields');
@@ -216,6 +248,57 @@ const AdminScreen = () => {
     }
   };
 
+  const handleAddExercise = async () => {
+    if (!exerciseName.trim() || !exerciseCategory.trim() || !exerciseDescription.trim()) {
+      Alert.alert('Error', 'Please fill in at least name, category, and description');
+      return;
+    }
+
+    try {
+      const exerciseData = {
+        name: exerciseName.trim(),
+        category: exerciseCategory.trim(),
+        difficulty: exerciseDifficulty.trim() || 'Beginner',
+        description: exerciseDescription.trim(),
+        instructions: exerciseInstructions.trim(),
+        muscleGroups: exerciseMuscleGroups.trim().split(',').map(group => group.trim()).filter(group => group),
+        equipment: exerciseEquipment.trim() || 'None',
+        duration: exerciseDuration.trim(),
+        reps: exerciseReps.trim(),
+        sets: exerciseSets.trim(),
+        restTime: exerciseRestTime.trim(),
+        imageUrl: exerciseImageUrl.trim() || null,
+        videoUrl: exerciseVideoUrl.trim() || null,
+        recommendation: exerciseRecommendation.trim(),
+        createdAt: new Date()
+      };
+
+      await addDoc(collection(db, 'exercises'), exerciseData);
+      
+      // Clear form
+      setExerciseName('');
+      setExerciseCategory('');
+      setExerciseDifficulty('');
+      setExerciseDescription('');
+      setExerciseInstructions('');
+      setExerciseMuscleGroups('');
+      setExerciseEquipment('');
+      setExerciseDuration('');
+      setExerciseReps('');
+      setExerciseSets('');
+      setExerciseRestTime('');
+      setExerciseImageUrl('');
+      setExerciseVideoUrl('');
+      setExerciseRecommendation('');
+      
+      loadExercises();
+      Alert.alert('Success', 'Exercise added successfully');
+    } catch (error) {
+      console.error('Error adding exercise:', error);
+      Alert.alert('Error', 'Failed to add exercise');
+    }
+  };
+
   const handleDeleteQuestion = async (questionId) => {
     Alert.alert(
       'Delete Question',
@@ -285,6 +368,29 @@ const AdminScreen = () => {
     );
   };
 
+  const handleDeleteExercise = async (exerciseId) => {
+    Alert.alert(
+      'Delete Exercise',
+      'Are you sure you want to delete this exercise?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await deleteDoc(doc(db, 'exercises', exerciseId));
+              loadExercises();
+            } catch (error) {
+              console.error('Error deleting exercise:', error);
+              Alert.alert('Error', 'Failed to delete exercise');
+            }
+          }
+        }
+      ]
+    );
+  };
+
   const renderTabButton = (tab, title) => (
     <Button
       title={title}
@@ -306,19 +412,28 @@ const AdminScreen = () => {
           <Text className="text-gray-600 mb-4">
             Need sample data to get started? Click below to populate your database with quiz questions, exercises, and recommendation mappings.
           </Text>
-          <Button
-            title={seeding ? "🌱 Seeding..." : "🌱 Seed Sample Data"}
-            onPress={handleSeedData}
-            variant="secondary"
-            size="large"
-            loading={seeding}
-            disabled={seeding}
-          />
+          <View style={{ gap: 12 }}>
+            <Button
+              title={seeding ? "🌱 Seeding..." : "🌱 Seed Sample Data"}
+              onPress={handleSeedData}
+              variant="secondary"
+              size="large"
+              loading={seeding}
+              disabled={seeding}
+            />
+            <Button
+              title="🎨 View UI Components Demo"
+              onPress={() => navigation.navigate('ComponentDemo')}
+              variant="outline"
+              size="medium"
+            />
+          </View>
         </Card>
         
-        <View className="flex-row mb-6">
+        <View className="flex-row mb-6 flex-wrap">
           {renderTabButton('questions', 'Questions')}
           {renderTabButton('articles', 'Articles')}
+          {renderTabButton('exercises', 'Exercises')}
           {renderTabButton('mappings', 'Mappings')}
         </View>
         
@@ -463,6 +578,211 @@ const AdminScreen = () => {
                 </View>
               </Card>
             ))}
+          </View>
+        )}
+        
+        {activeTab === 'exercises' && (
+          <View>
+            <Card title="Add New Exercise" className="mb-6">
+              <Input
+                label="Exercise Name *"
+                value={exerciseName}
+                onChangeText={setExerciseName}
+                placeholder="e.g., Push-ups, Squats, Deadlifts"
+              />
+              
+              <Input
+                label="Category *"
+                value={exerciseCategory}
+                onChangeText={setExerciseCategory}
+                placeholder="e.g., Strength, Cardio, Flexibility"
+              />
+              
+              <Input
+                label="Difficulty Level"
+                value={exerciseDifficulty}
+                onChangeText={setExerciseDifficulty}
+                placeholder="Beginner, Intermediate, Advanced"
+              />
+              
+              <Input
+                label="Description *"
+                value={exerciseDescription}
+                onChangeText={setExerciseDescription}
+                placeholder="Brief description of the exercise"
+                multiline
+                numberOfLines={3}
+              />
+              
+              <Input
+                label="Instructions"
+                value={exerciseInstructions}
+                onChangeText={setExerciseInstructions}
+                placeholder="Step-by-step instructions"
+                multiline
+                numberOfLines={4}
+              />
+              
+              <Input
+                label="Muscle Groups"
+                value={exerciseMuscleGroups}
+                onChangeText={setExerciseMuscleGroups}
+                placeholder="e.g., chest, shoulders, triceps (comma-separated)"
+              />
+              
+              <Input
+                label="Equipment"
+                value={exerciseEquipment}
+                onChangeText={setExerciseEquipment}
+                placeholder="e.g., Dumbbells, Barbell, None"
+              />
+              
+              <View className="flex-row gap-3">
+                <View className="flex-1">
+                  <Input
+                    label="Duration"
+                    value={exerciseDuration}
+                    onChangeText={setExerciseDuration}
+                    placeholder="e.g., 30 seconds"
+                  />
+                </View>
+                <View className="flex-1">
+                  <Input
+                    label="Reps"
+                    value={exerciseReps}
+                    onChangeText={setExerciseReps}
+                    placeholder="e.g., 10-15"
+                  />
+                </View>
+              </View>
+              
+              <View className="flex-row gap-3">
+                <View className="flex-1">
+                  <Input
+                    label="Sets"
+                    value={exerciseSets}
+                    onChangeText={setExerciseSets}
+                    placeholder="e.g., 3"
+                  />
+                </View>
+                <View className="flex-1">
+                  <Input
+                    label="Rest Time"
+                    value={exerciseRestTime}
+                    onChangeText={setExerciseRestTime}
+                    placeholder="e.g., 60 seconds"
+                  />
+                </View>
+              </View>
+              
+              <Input
+                label="Image URL (optional)"
+                value={exerciseImageUrl}
+                onChangeText={setExerciseImageUrl}
+                placeholder="https://example.com/exercise-image.jpg"
+              />
+              
+              <Input
+                label="Video URL (optional)"
+                value={exerciseVideoUrl}
+                onChangeText={setExerciseVideoUrl}
+                placeholder="https://example.com/exercise-video.mp4"
+              />
+              
+              <Input
+                label="Recommendation Type"
+                value={exerciseRecommendation}
+                onChangeText={setExerciseRecommendation}
+                placeholder="e.g., Beginner Strength Training, Weight Loss"
+              />
+              
+              <GlassyButton
+                title="✨ Add Exercise"
+                onPress={handleAddExercise}
+                variant="primary"
+                size="large"
+                fullWidth
+              />
+            </Card>
+            
+            <Text className="text-lg font-semibold text-gray-900 mb-3">
+              Existing Exercises ({exercises.length})
+            </Text>
+            
+            {exercises.length === 0 ? (
+              <Card>
+                <Text className="text-center text-gray-600">
+                  No exercises added yet. Add your first exercise above!
+                </Text>
+              </Card>
+            ) : (
+              exercises.map((exercise) => (
+                <Card key={exercise.id} className="mb-3">
+                  <View className="flex-row justify-between items-start mb-2">
+                    <Text className="font-semibold text-gray-900 text-lg flex-1">
+                      {exercise.name}
+                    </Text>
+                    <View className="flex-row gap-2">
+                      <View className="bg-blue-100 px-2 py-1 rounded">
+                        <Text className="text-blue-800 text-xs font-medium">
+                          {exercise.category}
+                        </Text>
+                      </View>
+                      <View className="bg-green-100 px-2 py-1 rounded">
+                        <Text className="text-green-800 text-xs font-medium">
+                          {exercise.difficulty || 'Beginner'}
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
+                  
+                  <Text className="text-gray-600 mb-2" numberOfLines={2}>
+                    {exercise.description}
+                  </Text>
+                  
+                  {exercise.muscleGroups && exercise.muscleGroups.length > 0 && (
+                    <Text className="text-sm text-gray-500 mb-2">
+                      💪 Muscle Groups: {exercise.muscleGroups.join(', ')}
+                    </Text>
+                  )}
+                  
+                  {exercise.equipment && (
+                    <Text className="text-sm text-gray-500 mb-2">
+                      🏋️ Equipment: {exercise.equipment}
+                    </Text>
+                  )}
+                  
+                  <View className="flex-row justify-between items-center">
+                    <View>
+                      {exercise.sets && exercise.reps && (
+                        <Text className="text-sm text-gray-500">
+                          📊 {exercise.sets} sets × {exercise.reps} reps
+                        </Text>
+                      )}
+                      {exercise.duration && (
+                        <Text className="text-sm text-gray-500">
+                          ⏱️ Duration: {exercise.duration}
+                        </Text>
+                      )}
+                    </View>
+                    <Button
+                      title="Delete"
+                      onPress={() => handleDeleteExercise(exercise.id)}
+                      variant="danger"
+                      size="small"
+                    />
+                  </View>
+                  
+                  {exercise.recommendation && (
+                    <View className="mt-2 pt-2 border-t border-gray-200">
+                      <Text className="text-xs text-gray-500">
+                        🎯 Recommended for: {exercise.recommendation}
+                      </Text>
+                    </View>
+                  )}
+                </Card>
+              ))
+            )}
           </View>
         )}
         

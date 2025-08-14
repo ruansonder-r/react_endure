@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { View, Text, Alert } from 'react-native';
+import { View, Text, Alert, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '../contexts/AuthContext';
-import Button from '../components/Button';
+import GlassyButton from '../components/GlassyButton';
 import Input from '../components/Input';
-import Card from '../components/Card';
 
 const AuthScreen = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -33,59 +33,178 @@ const AuthScreen = () => {
   };
 
   return (
-    <View className="flex-1 bg-gradient-to-b from-primary-50 to-white justify-center px-6">
-      <View className="mb-8">
-        <Text className="text-4xl font-bold text-center text-primary-900 mb-2">
-          Endure Fitness
-        </Text>
-        <Text className="text-lg text-center text-gray-600">
-          Your journey to better health starts here
-        </Text>
-      </View>
-      
-      <Card variant="elevated" className="mb-6">
-        <Text className="text-2xl font-bold text-center text-gray-900 mb-8">
-          {isLogin ? 'Welcome Back' : 'Create Account'}
-        </Text>
-        
-        <Input
-          label="Email"
-          value={email}
-          onChangeText={setEmail}
-          placeholder="Enter your email"
-          keyboardType="email-address"
-          autoCapitalize="none"
-        />
-        
-        <Input
-          label="Password"
-          value={password}
-          onChangeText={setPassword}
-          placeholder="Enter your password"
-          secureTextEntry
-        />
-        
-        <Button
-          title={isLogin ? 'Sign In' : 'Sign Up'}
-          onPress={handleSubmit}
-          loading={loading}
-          className="mb-4"
-          size="large"
-        />
-        
-        <Button
-          title={isLogin ? 'Need an account? Sign Up' : 'Already have an account? Sign In'}
-          onPress={() => setIsLogin(!isLogin)}
-          variant="outline"
-          size="large"
-        />
-      </Card>
-      
-      <Text className="text-center text-gray-500 text-sm">
-        By continuing, you agree to our Terms of Service and Privacy Policy
-      </Text>
-    </View>
+    <KeyboardAvoidingView 
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
+      <LinearGradient
+        colors={['#667eea', '#764ba2']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.background}
+      >
+        <View style={styles.centerContainer}>
+          {/* App Title */}
+          <View style={styles.titleContainer}>
+            <Text style={styles.appTitle}>
+              🏋️‍♀️ Endure Fitness
+            </Text>
+            <Text style={styles.appSubtitle}>
+              Your journey to better health starts here
+            </Text>
+          </View>
+          
+          {/* Login Card */}
+          <LinearGradient
+            colors={['rgba(255, 255, 255, 0.95)', 'rgba(255, 255, 255, 0.85)']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.loginCard}
+          >
+            {/* Glass reflection overlay */}
+            <View style={styles.glassOverlay} />
+            
+            <Text style={styles.cardTitle}>
+              {isLogin ? '👋 Welcome Back' : '🚀 Create Account'}
+            </Text>
+            
+            <View style={styles.formContainer}>
+              <Input
+                label="Email"
+                value={email}
+                onChangeText={setEmail}
+                placeholder="Enter your email"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                style={styles.input}
+              />
+              
+              <Input
+                label="Password"
+                value={password}
+                onChangeText={setPassword}
+                placeholder="Enter your password"
+                secureTextEntry
+                style={styles.input}
+              />
+              
+              <View style={styles.buttonContainer}>
+                <GlassyButton
+                  title={isLogin ? '🔐 Sign In' : '✨ Sign Up'}
+                  onPress={handleSubmit}
+                  loading={loading}
+                  variant="primary"
+                  size="large"
+                  fullWidth
+                  style={styles.primaryButton}
+                />
+                
+                <GlassyButton
+                  title={isLogin ? 'Need an account? Sign Up' : 'Already have an account? Sign In'}
+                  onPress={() => setIsLogin(!isLogin)}
+                  variant="outline"
+                  size="medium"
+                  fullWidth
+                  style={styles.secondaryButton}
+                />
+              </View>
+            </View>
+          </LinearGradient>
+        </View>
+      </LinearGradient>
+    </KeyboardAvoidingView>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  background: {
+    flex: 1,
+  },
+  centerContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 24,
+    paddingVertical: 40,
+  },
+  titleContainer: {
+    alignItems: 'center',
+    marginBottom: 40,
+  },
+  appTitle: {
+    fontSize: 36,
+    fontWeight: '800',
+    color: '#ffffff',
+    textAlign: 'center',
+    marginBottom: 8,
+    textShadowColor: 'rgba(0, 0, 0, 0.3)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 4,
+    letterSpacing: 1,
+  },
+  appSubtitle: {
+    fontSize: 16,
+    color: 'rgba(255, 255, 255, 0.9)',
+    textAlign: 'center',
+    textShadowColor: 'rgba(0, 0, 0, 0.2)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
+  },
+  loginCard: {
+    width: '100%',
+    maxWidth: 400,
+    padding: 32,
+    borderRadius: 24,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.25,
+    shadowRadius: 20,
+    elevation: 15,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.3)',
+    position: 'relative',
+  },
+  glassOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '40%',
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+  },
+  cardTitle: {
+    fontSize: 28,
+    fontWeight: '700',
+    color: '#1f2937',
+    textAlign: 'center',
+    marginBottom: 32,
+    zIndex: 1,
+  },
+  formContainer: {
+    zIndex: 1,
+  },
+  input: {
+    marginBottom: 20,
+  },
+  buttonContainer: {
+    gap: 16,
+    marginTop: 8,
+  },
+  primaryButton: {
+    shadowColor: '#667eea',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
+  },
+  secondaryButton: {
+    marginTop: 4,
+  },
+});
 
 export default AuthScreen;

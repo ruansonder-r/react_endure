@@ -5,6 +5,8 @@ import { db } from '../config/firebase';
 import { useAuth } from '../contexts/AuthContext';
 import Button from '../components/Button';
 import Card from '../components/Card';
+import QuizSegment from '../components/QuizSegment';
+import GlassyButton from '../components/GlassyButton';
 
 const QuizScreen = ({ navigation }) => {
   const [questions, setQuestions] = useState([]);
@@ -96,17 +98,17 @@ const QuizScreen = ({ navigation }) => {
 
   if (loading) {
     return (
-      <View className="flex-1 justify-center items-center">
-        <Text className="text-lg">Loading quiz...</Text>
+      <View className="flex-1 justify-center items-center" style={{ backgroundColor: '#FDF6E3' }}>
+        <Text className="text-lg" style={{ color: '#8a7968' }}>Loading quiz...</Text>
       </View>
     );
   }
 
   if (questions.length === 0) {
     return (
-      <View className="flex-1 justify-center items-center px-6">
-        <Text className="text-lg text-center mb-4">No quiz questions available</Text>
-        <Button title="Go to Dashboard" onPress={() => navigation.replace('Dashboard')} />
+      <View className="flex-1 justify-center items-center px-6" style={{ backgroundColor: '#FDF6E3' }}>
+        <Text className="text-lg text-center mb-4" style={{ color: '#8a7968' }}>No quiz questions available</Text>
+        <GlassyButton title="Go to Dashboard" onPress={() => navigation.replace('Dashboard')} />
       </View>
     );
   }
@@ -114,65 +116,43 @@ const QuizScreen = ({ navigation }) => {
   const question = questions[currentQuestion];
 
   return (
-    <ScrollView className="flex-1 bg-gray-50">
-      <View className="p-6">
-        <Card>
-          <View className="mb-4">
-            <Text className="text-sm text-gray-600">
-              Question {currentQuestion + 1} of {questions.length}
-            </Text>
-            <View className="w-full bg-gray-200 rounded-full h-2 mt-2">
-              <View 
-                className="bg-primary-600 h-2 rounded-full" 
-                style={{ width: `${((currentQuestion + 1) / questions.length) * 100}%` }}
-              />
-            </View>
-          </View>
-          
-          <Text className="text-xl font-semibold text-gray-900 mb-6">
-            {question.question}
-          </Text>
-          
-          <View className="space-y-4">
-            {question.options.map((option, index) => (
-              <View key={index} className="px-4">
-                <Button
-                  title={option}
-                  variant={answers[question.id] === index.toString() ? 'primary' : 'outline'}
-                  onPress={() => handleAnswer(index.toString())}
-                  size="medium"
-                />
-              </View>
-            ))}
-          </View>
-        </Card>
+    <ScrollView style={{ flex: 1, backgroundColor: '#FDF6E3' }}>
+      <QuizSegment
+        question={question.question}
+        options={question.options}
+        selectedAnswer={answers[question.id]}
+        onAnswerSelect={handleAnswer}
+        questionNumber={currentQuestion + 1}
+        totalQuestions={questions.length}
+        progress={(currentQuestion + 1) / questions.length}
+      />
+      
+      <View className="flex-row justify-between items-center mt-4 mb-8 px-8">
+        <GlassyButton
+          title="Previous"
+          onPress={prevQuestion}
+          disabled={currentQuestion === 0}
+          variant="outline"
+          size="medium"
+        />
         
-        <View className="flex-row justify-between items-center mt-8 px-4">
-          <Button
-            title="Previous"
-            onPress={prevQuestion}
-            disabled={currentQuestion === 0}
-            variant="outline"
+        {currentQuestion === questions.length - 1 ? (
+          <GlassyButton
+            title="Submit Quiz"
+            onPress={calculateRecommendation}
+            loading={submitting}
+            disabled={Object.keys(answers).length < questions.length}
+            size="medium"
+            variant="secondary"
+          />
+        ) : (
+          <GlassyButton
+            title="Next"
+            onPress={nextQuestion}
+            disabled={!answers[question.id]}
             size="medium"
           />
-          
-          {currentQuestion === questions.length - 1 ? (
-            <Button
-              title="Submit Quiz"
-              onPress={calculateRecommendation}
-              loading={submitting}
-              disabled={Object.keys(answers).length < questions.length}
-              size="medium"
-            />
-          ) : (
-            <Button
-              title="Next"
-              onPress={nextQuestion}
-              disabled={!answers[question.id]}
-              size="medium"
-            />
-          )}
-        </View>
+        )}
       </View>
     </ScrollView>
   );

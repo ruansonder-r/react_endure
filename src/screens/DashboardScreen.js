@@ -1,12 +1,36 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '../config/firebase';
 import { useAuth } from '../contexts/AuthContext';
 import Button from '../components/Button';
 import Card from '../components/Card';
+import GlassyButton from '../components/GlassyButton';
 
 
 const DashboardScreen = ({ navigation }) => {
   const { user, logout } = useAuth();
+  const [currentWorkout, setCurrentWorkout] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    checkForCurrentWorkout();
+  }, [user]);
+
+  const checkForCurrentWorkout = async () => {
+    if (!user?.uid) return;
+    
+    try {
+      const workoutDoc = await getDoc(doc(db, 'currentExercise', user.uid));
+      if (workoutDoc.exists()) {
+        setCurrentWorkout(workoutDoc.data());
+      }
+    } catch (error) {
+      console.error('Error checking for current workout:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleRetakeQuiz = () => {
     navigation.navigate('Quiz');
@@ -16,6 +40,38 @@ const DashboardScreen = ({ navigation }) => {
     navigation.navigate('ExerciseList', { 
       recommendationName: user.currentRecommendation 
     });
+  };
+
+  const handleContinueWorkout = async () => {
+    if (currentWorkout && currentWorkout.exerciseId) {
+      try {
+        // Try to get the full exercise data from Firebase
+        const exerciseDoc = await getDoc(doc(db, 'exercises', currentWorkout.exerciseId));
+        let exerciseData = { 
+          id: currentWorkout.exerciseId, 
+          name: currentWorkout.exerciseName 
+        };
+        
+        if (exerciseDoc.exists()) {
+          exerciseData = {
+            id: exerciseDoc.id,
+            ...exerciseDoc.data()
+          };
+        }
+        
+        // Navigate back to the workout tracking screen
+        navigation.navigate('WorkoutTracking', { exercise: exerciseData });
+      } catch (error) {
+        console.error('Error loading exercise data:', error);
+        // Fallback with basic data
+        navigation.navigate('WorkoutTracking', { 
+          exercise: { 
+            id: currentWorkout.exerciseId, 
+            name: currentWorkout.exerciseName 
+          } 
+        });
+      }
+    }
   };
 
   const handleLogout = async () => {
@@ -45,6 +101,32 @@ const DashboardScreen = ({ navigation }) => {
             <Text style={styles.logoutText}>Logout</Text>
           </TouchableOpacity>
         </View>
+
+        {/* Continue Workout Section */}
+        {!loading && currentWorkout && (
+          <Card variant="secondary" style={{ marginBottom: 24 }}>
+            <Text style={styles.cardTitle}>
+              🏋️ Workout in Progress
+            </Text>
+            <Text style={styles.cardText}>
+              Continue your workout: {currentWorkout.exerciseName}
+            </Text>
+            <Text style={{
+              fontSize: 14,
+              color: '#8a7968',
+              marginBottom: 16
+            }}>
+              Step {currentWorkout.currentStep + 1} of {currentWorkout.totalSteps} • Set {currentWorkout.stats?.currentSet || 1}
+            </Text>
+            <GlassyButton
+              title="🚀 Continue Workout"
+              onPress={handleContinueWorkout}
+              variant="secondary"
+              size="large"
+              fullWidth
+            />
+          </Card>
+        )}
 
         {user.currentRecommendation ? (
           <Card title="Your Recommended Plan" variant="primary" style={{ marginBottom: 24 }}>
